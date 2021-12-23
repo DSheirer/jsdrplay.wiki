@@ -1,6 +1,6 @@
 Denny's Notes on configuring and using RSP devices with the SDRplay API (v3.07 and v3.08)
 
-My intended use case for the RSP devices is for VHF/UHF mobile radio monitoring and decoding in sdrtrunk.  For the RSPduo, I intend to use the device as both a single tuner and as a dual-independent (ie master/slave) tuner.  Most of my testing and observations stem from attempting to optimize the devices to this intedended use case.
+My intended use case for the RSP devices is for VHF/UHF mobile radio monitoring and decoding in sdrtrunk.  For the RSPduo, I intend to use the device as both a single tuner and as a dual-independent (ie master/slave) tuner.  Most of my testing and observations stem from attempting to optimize the devices to this intended use case.
 
 # API
 
@@ -10,7 +10,7 @@ The API is designed so that all methods/calls are non-blocking.  Depending on ho
 Prior to initializing the tuners, most calls to set configuration details are immediate, since you're simply setting a memory value.  Once you've initialized the device, you must invoke update to notify the API that you've changed each configuration detail. The update call returns immediately with a status value, however the API then applies the setting in an asynchronous manner and you'll be notified via the stream or device callback that the setting has changed.  Moreover, you can't submit any more update requests to the API while this previous asynchronous operation is in progress, otherwise you'll get a FAIL or SERVICE BUSY status value from overlapping update calls.
 
 There's at least two approaches that you can use, if you want to ensure your configuration changes are applied as requested:
-1. Repeatedly attempt to invoke the update() call until you get a SUCCESS response.
+1. Repeatedly attempt (ie try/wait) to invoke the update() call until you get a SUCCESS response.
 2. Implement an update queue that ensures that only a single update request is in progress at a time, tracking each request to completion (via callback notification).
 
 These approaches seem reasonable for a single-threaded environment, but not for a multi-threaded environment.  So, be prepared to layer on functionality to manage and synchronize device and tuner configuration changes at runtime.  It would be nice if the API had an optional asynchronous interface that could manage all of that for you.
